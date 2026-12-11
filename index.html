@@ -956,7 +956,12 @@ form.addEventListener('submit', async (e) => {
       document.getElementById('formSuccess').style.display = 'block';
     } else {
       let msg = 'Submission could not be processed. Please try again shortly.';
-      try { const data = await res.json(); if (data && data.error) msg = data.error; } catch (e) {}
+      try {
+        const data = await res.json();
+        const e = data && data.error;
+        if (typeof e === 'string') msg = e;
+        else if (e && typeof e.message === 'string') msg = e.message;
+      } catch (e) {}
       resetWidget();
       alert(msg);
     }
