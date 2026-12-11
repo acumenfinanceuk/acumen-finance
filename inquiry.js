@@ -2,7 +2,7 @@
 // Verifies the Cloudflare Turnstile token server-side, applies spam checks,
 // then forwards the submission to Formspree. The Turnstile SECRET key is read
 // from the TURNSTILE_SECRET_KEY environment variable (set in Vercel) — never
-// hard-coded here.
+// hard-coded here. Written in CommonJS for zero-config Vercel compatibility.
 
 const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xzdqnbzl';
 
@@ -16,31 +16,37 @@ const FREE_DOMAINS = new Set([
 const SITE = 'https://acumen-finance.com';
 
 function page(title, heading, body) {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8">`
-    + `<meta name="viewport" content="width=device-width, initial-scale=1">`
-    + `<title>${title}</title></head>`
-    + `<body style="font-family:Montserrat,Helvetica,Arial,sans-serif;max-width:40rem;margin:4rem auto;padding:0 1.5rem;color:#16202E;line-height:1.7">`
-    + `<h1 style="font-family:'Playfair Display',Georgia,serif;color:#0A192F;font-weight:500">${heading}</h1>`
-    + `<p>${body}</p>`
-    + `<p><a href="${SITE}" style="color:#B8A47E;text-decoration:none">Return to Acumen Finance</a></p>`
-    + `</body></html>`;
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+    + '<meta name="viewport" content="width=device-width, initial-scale=1">'
+    + '<title>' + title + '</title></head>'
+    + '<body style="font-family:Montserrat,Helvetica,Arial,sans-serif;max-width:40rem;margin:4rem auto;padding:0 1.5rem;color:#16202E;line-height:1.7">'
+    + '<h1 style="font-family:\'Playfair Display\',Georgia,serif;color:#0A192F;font-weight:500">' + heading + '</h1>'
+    + '<p>' + body + '</p>'
+    + '<p><a href="' + SITE + '" style="color:#B8A47E;text-decoration:none">Return to Acumen Finance</a></p>'
+    + '</body></html>';
 }
 
-export default async function handler(req, res) {
+module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ ok: false, error: 'Method not allowed.' });
   }
 
   const wantsJSON = (req.headers['accept'] || '').includes('application/json');
-  const body = (req.body && typeof req.body === 'object') ? req.body : {};
+
+  // Body may arrive parsed (object) or as a raw string depending on runtime
+  let body = req.body;
+  if (typeof body === 'string') {
+    try { body = JSON.parse(body); } catch (e) { body = {}; }
+  }
+  if (!body || typeof body !== 'object') body = {};
 
   const token = body['cf-turnstile-response'];
   const honeypot = body['_gotcha'];
   const email = String(body['email'] || '').trim().toLowerCase();
   const domain = email.split('@')[1] || '';
 
-  const fail = (code, msg) => {
+  const fail = function (code, msg) {
     if (wantsJSON) return res.status(code).json({ ok: false, error: msg });
     return res.status(code).send(page('Submission error', "We couldn't process your inquiry",
       msg + ' Please return to the site and try again.'));
@@ -64,7 +70,7 @@ export default async function handler(req, res) {
     const verifyRes = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ secret, response: token, remoteip: remoteip || undefined })
+      body: JSON.stringify({ secret: secret, response: token, remoteip: remoteip || undefined })
     });
     const verify = await verifyRes.json();
     if (!verify.success) return fail(400, 'Security verification failed. Please try again.');
@@ -83,7 +89,7 @@ export default async function handler(req, res) {
   }
 
   // 6. Forward to Formspree (without the Turnstile token)
-  const payload = { ...body };
+  const payload = Object.assign({}, body);
   delete payload['cf-turnstile-response'];
 
   try {
@@ -94,7 +100,7 @@ export default async function handler(req, res) {
     });
     if (!fs.ok) {
       let detail = 'The inquiry service rejected the submission.';
-      try { const d = await fs.json(); if (d && d.error) detail = d.error; } catch (e) {}
+      try { const d = await fs.json(); if (d && typeof d.error === 'string') detail = d.error; } catch (e) {}
       return fail(502, detail);
     }
   } catch (e) {
@@ -105,4 +111,4 @@ export default async function handler(req, res) {
   if (wantsJSON) return res.status(200).json({ ok: true });
   return res.status(200).send(page('Inquiry received', 'Inquiry received',
     'Thank you. Your submission will be reviewed by a principal and handled with absolute confidentiality.'));
-}
+};
