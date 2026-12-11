@@ -365,6 +365,80 @@ nav.menu a:hover{color:var(--gold);border-bottom-color:var(--gold-soft);}
   line-height:1.8;
 }
 
+/* ---------- investments ---------- */
+.investments{
+  background:var(--white);
+  padding:170px 0;
+}
+.investments h2{
+  font-size:clamp(1.7rem,3.4vw,2.6rem);
+  color:var(--navy);
+  text-align:center;
+}
+.investments .lede{
+  text-align:center;
+  color:var(--ink-soft);
+  max-width:720px;
+  margin:32px auto 0;
+}
+.inv-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:1px;
+  background:rgba(10,25,47,.12);
+  border:1px solid rgba(10,25,47,.12);
+  margin-top:88px;
+}
+.inv-col{
+  background:var(--white);
+  padding:60px 52px;
+}
+.inv-col .inv-num{
+  font-family:var(--serif);
+  font-size:.95rem;
+  color:var(--gold);
+  letter-spacing:.18em;
+  display:block;
+  margin-bottom:26px;
+}
+.inv-col h3{
+  font-size:1.34rem;
+  color:var(--navy);
+  margin-bottom:12px;
+  line-height:1.3;
+}
+.inv-col .inv-sub{
+  font-size:.82rem;
+  font-weight:500;
+  letter-spacing:.04em;
+  color:var(--gold);
+  text-transform:uppercase;
+  margin-bottom:24px;
+}
+.inv-col p{
+  font-size:.95rem;
+  color:var(--ink-soft);
+  margin-bottom:30px;
+}
+.inv-col ul{list-style:none;}
+.inv-col ul li{
+  padding:16px 0 16px 26px;
+  position:relative;
+  font-size:.9rem;
+  color:var(--ink);
+  border-top:1px solid rgba(10,25,47,.08);
+  line-height:1.65;
+}
+.inv-col ul li::before{
+  content:"";
+  position:absolute;left:0;top:24px;
+  width:10px;height:1px;background:var(--gold);
+}
+.inv-col ul li strong{
+  color:var(--navy);
+  font-weight:600;
+}
+
 /* ---------- intake form ---------- */
 .inquiry{
   background:var(--cream);
@@ -515,7 +589,9 @@ footer{
   header{background:rgba(6,15,32,.96);}
   .hero-content{padding:140px 28px 100px;}
   .btn.ghost{margin-left:0;margin-top:20px;}
-  .philosophy,.genesis,.pillars,.inquiry{padding:110px 0;}
+  .philosophy,.genesis,.pillars,.investments,.inquiry{padding:110px 0;}
+  .inv-grid{grid-template-columns:1fr;}
+  .inv-col{padding:48px 28px;}
   .form-card{padding:52px 28px;}
   .timeline{padding-left:30px;}
   .t-node::before{left:-34.5px;}
@@ -536,6 +612,7 @@ footer{
       <a href="#philosophy">Philosophy</a>
       <a href="#evolution">Our Evolution</a>
       <a href="#capabilities">Capabilities</a>
+      <a href="#investments">Investments</a>
       <a href="#inquiries">Mandate Inquiries</a>
     </nav>
   </div>
@@ -663,6 +740,41 @@ footer{
   </div>
 </section>
 
+<!-- BLOCK 4B · PRINCIPAL INVESTMENTS -->
+<section class="investments" id="investments">
+  <div class="container reveal">
+    <span class="eyebrow" style="display:block;text-align:center;">Principal Capital</span>
+    <h2>Proprietary Investments &amp; Venture Architecture</h2>
+    <hr class="divider">
+    <p class="lede">Beyond independent counsel, Acumen Finance deploys principal capital through its network of international entities. We operate with a dual investment mandate: acquiring strategic positions in established external enterprises and architecting proprietary ventures from initial thesis through to full operational execution.</p>
+
+    <div class="inv-grid">
+      <div class="inv-col">
+        <span class="inv-num">I</span>
+        <h3>Strategic External Investments</h3>
+        <p class="inv-sub">Direct Principal Allocation Across Global Jurisdictions</p>
+        <p>Through our international holding and investment structures, we commit proprietary capital to select private enterprises, special situations, and cross-border co-investment opportunities alongside aligned family offices and institutional partners. We favour resilient, cash-generative business models and asset-backed platforms where our structural expertise, governance oversight, and international network accelerate long-term value creation.</p>
+        <ul>
+          <li>Direct equity and structured capital deployment via international entities</li>
+          <li>Strategic co-investments alongside single-family offices and private principals</li>
+          <li>Active governance and cross-border expansion support post-investment</li>
+        </ul>
+      </div>
+      <div class="inv-col">
+        <span class="inv-num">II</span>
+        <h3>Proprietary Venture Architecture</h3>
+        <p class="inv-sub">End-to-End Structuring and Operational Build-Out</p>
+        <p>Acumen Finance conceives, structures, and builds proprietary enterprises from the ground up. Identifying structural inefficiencies and emerging market opportunities across EMEA, APAC, and digital asset infrastructure, we take concepts from initial thesis and multi-jurisdictional corporate architecture through to capital formation, operational launch, and institutional scaling.</p>
+        <ul>
+          <li><strong>Thesis &amp; Structuring:</strong> Market validation, ring-fenced corporate architecture, and regulatory alignment across international jurisdictions</li>
+          <li><strong>Capital &amp; Governance:</strong> Seed capitalisation via internal entities, board establishment, and institutional risk controls</li>
+          <li><strong>Operational Execution:</strong> Hands-on commercial deployment, executive leadership placement, and long-term asset stewardship</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- BLOCK 5 · MANDATE INQUIRIES -->
 <section class="inquiry" id="inquiries">
   <div class="container reveal">
@@ -702,6 +814,7 @@ footer{
             <option>Corporation</option>
             <option>Single/Multi-Family Office</option>
             <option>Ultra-High-Net-Worth Individual</option>
+            <option>Co-Investment / Principal Partner</option>
             <option>Other</option>
           </select>
           <span class="err">Please select a client type.</span>
@@ -738,7 +851,8 @@ footer{
         <strong style="color:var(--white);font-weight:500;font-size:.72rem;letter-spacing:.26em;text-transform:uppercase;display:block;margin-bottom:14px;">Firm</strong>
         <a href="#philosophy">Philosophy</a><br>
         <a href="#evolution">Our Evolution</a><br>
-        <a href="#capabilities">Capabilities</a>
+        <a href="#capabilities">Capabilities</a><br>
+        <a href="#investments">Investments</a>
       </div>
     </div>
     <div class="footer-base">
