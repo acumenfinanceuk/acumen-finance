@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <style>
 :root{
   --navy:#0A192F;
@@ -784,7 +785,7 @@ footer{
     <p class="lede">Due to our highly selective engagement model, we only accept inquiries from corporate executives, principals, or authorized single-family office representatives. All submissions are handled with the highest level of confidentiality.</p>
 
     <div class="form-card">
-      <form id="mandateForm" action="https://formspree.io/f/xzdqnbzl" method="POST" novalidate>
+      <form id="mandateForm" action="/api/inquiry" method="POST" novalidate>
         <input type="hidden" name="_subject" value="New Mandate Inquiry — Acumen Finance">
         <input type="text" name="_gotcha" style="display:none !important" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="field">
@@ -824,8 +825,9 @@ footer{
           <textarea id="inquiry" name="inquiry" required></textarea>
           <span class="err">Please briefly describe the nature of your inquiry.</span>
         </div>
+        <div class="cf-turnstile" data-sitekey="0x4AAAAAAGqwz_Rtxl-L9lMW" data-theme="light" style="margin-bottom:28px;"></div>
         <button class="form-submit" type="submit">Request a Discreet Consultation</button>
-        <p class="form-note">All inquiries are reviewed by a principal. Strictly confidential.</p>
+        <p class="form-note">All inquiries are reviewed by a principal. Strictly confidential. Protected by Cloudflare Turnstile.</p>
       </form>
       <div class="form-success" id="formSuccess">
         <h3>Inquiry Received</h3>
@@ -921,26 +923,45 @@ form.addEventListener('submit', async (e) => {
   }
   if (!valid) return;
 
+  // Turnstile token (injected by the widget as a hidden field)
+  const tokenField = form.querySelector('[name="cf-turnstile-response"]');
+  const token = tokenField ? tokenField.value : '';
+  if (!token) {
+    alert('Please wait a moment for the security check to finish, then try again.');
+    return;
+  }
+
   const btn = form.querySelector('.form-submit');
   btn.disabled = true;
   btn.textContent = 'Submitting…';
+
+  // Build a JSON payload from the form fields
+  const payload = {};
+  new FormData(form).forEach((value, key) => { payload[key] = value; });
+
+  const resetWidget = () => {
+    btn.disabled = false;
+    btn.textContent = 'Request a Discreet Consultation';
+    if (window.turnstile) window.turnstile.reset();
+  };
+
   try {
     const res = await fetch(form.action, {
       method: 'POST',
-      body: new FormData(form),
-      headers: { 'Accept': 'application/json' }
+      body: JSON.stringify(payload),
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }
     });
     if (res.ok) {
       form.style.display = 'none';
       document.getElementById('formSuccess').style.display = 'block';
     } else {
-      btn.disabled = false;
-      btn.textContent = 'Request a Discreet Consultation';
-      alert('Submission could not be processed. Please try again shortly.');
+      let msg = 'Submission could not be processed. Please try again shortly.';
+      try { const data = await res.json(); if (data && data.error) msg = data.error; } catch (e) {}
+      resetWidget();
+      alert(msg);
     }
   } catch {
-    btn.disabled = false;
-    btn.textContent = 'Request a Discreet Consultation';
+    resetWidget();
     alert('Submission could not be processed. Please try again shortly.');
   }
 });
